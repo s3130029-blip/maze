@@ -1,0 +1,15 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# Node (将来 npm を使う場合に備えて)
+node_modules/
+npm-debug.log*
+
+# Logs / temp
+*.log
+.cache/
+tmp/

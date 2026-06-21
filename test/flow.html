@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUNNING</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div id="app">
+    <section id="screen-title" class="screen is-active">
+      <div class="title-wrap"><button class="btn" id="btn-start">あそぶ</button></div>
+    </section>
+    <section id="screen-difficulty" class="screen">
+      <div class="diff-list" id="diff-list"></div>
+      <button id="btn-diff-back">back</button>
+    </section>
+    <section id="screen-game" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-home">🏠</button>
+        <span class="topbar-title" id="game-diff-label">めいろ</span>
+        <button class="icon-btn" id="btn-sound">🔊</button>
+      </header>
+      <div class="board-wrap">
+        <canvas id="board"></canvas>
+        <svg id="answer"></svg>
+        <div id="countdown" class="countdown"></div>
+        <button class="btn btn-answer-close" id="btn-answer-close">とじる</button>
+      </div>
+      <footer class="controls">
+        <button class="btn ctrl" id="btn-new">あたらしい</button>
+        <button class="btn ctrl" id="btn-reset">やりなおし</button>
+        <button class="btn ctrl" id="btn-hint">ヒント</button>
+        <button class="btn ctrl" id="btn-answer">こたえ</button>
+      </footer>
+    </section>
+    <div id="clear" class="overlay">
+      <div class="clear-card">
+        <div class="clear-emoji">🎉</div>
+        <h2 class="clear-title">クリア！</h2>
+        <p class="clear-sub" id="clear-sub"></p>
+        <div class="clear-btns">
+          <button class="btn btn-primary" id="btn-again">もういちど</button>
+          <button class="btn btn-ghost" id="btn-change">むずかしさ</button>
+        </div>
+      </div>
+      <div class="confetti-layer" id="confetti"></div>
+    </div>
+  </div>
+  <pre id="result" style="position:fixed;left:4px;top:4px;background:#fff;color:#000;font-size:11px;z-index:9999;margin:0;padding:4px;max-width:60vw">pending</pre>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/maze.js"></script>
+  <script src="../js/audio.js"></script>
+  <script src="../js/effects.js"></script>
+  <script src="../js/game.js"></script>
+  <script>
+    // Game インスタンスを横取りしてテストから触れるようにする
+    var _OG = window.MazeGame;
+    window.MazeGame = function(a,b){ var g = new _OG(a,b); window.__game = g; return g; };
+    window.MazeGame.prototype = _OG.prototype;
+  </script>
+  <script src="../js/main.js"></script>
+  <script>
+    var out = [];
+    window.onerror = function(m,s,l,c){ out.push("ERROR "+m+" @"+l+":"+c); report("JSERROR"); };
+    function report(t){ document.getElementById('result').textContent = out.join("\n"); document.title = t; }
+    function hasOn(id){ return document.getElementById(id).classList.contains('is-on'); }
+
+    function traceToWin(){
+      var g = window.__game;
+      g.state = 'playing';
+      var sol = g.maze.solution;
+      for (var k=1;k<sol.length;k++){ var c=g.center(sol[k]); g._step(sol[k], c.x, c.y); }
+      out.push("after trace: state="+g.state+" (expect won)");
+    }
+
+    function poll(cond, cb, tries){
+      tries = tries==null ? 60 : tries;
+      if (cond()) return cb();
+      if (tries<=0) { out.push("poll TIMEOUT"); return report("FLOW_BUG"); }
+      setTimeout(function(){ poll(cond, cb, tries-1); }, 30);
+    }
+    var mazeBefore = null;
+    function step0(){
+      // 本番と全く同じ操作：あそぶ → むずかしさ をクリック
+      document.getElementById('btn-start').click();
+      document.querySelector('.diff-btn').click();
+      out.push("clicked start + difficulty (real path, double-rAF setup)");
+      // newMaze は startGame 内の二重 rAF で走る → 用意できるまで待つ
+      poll(function(){ return window.__game && window.__game.maze; }, function(){
+        var g = window.__game;
+        out.push("maze ready via real setup: cols="+g.maze.cols);
+        traceToWin();
+        setTimeout(step1, 1000);             // onWin は 700ms 後
+      });
+    }
+    function step1(){
+      out.push("clear modal shown (is-on)="+hasOn('clear'));
+      mazeBefore = window.__game.maze;
+      document.getElementById('btn-again').click();   // ← 本番と同じ「もういちど」処理
+      out.push("clicked もういちど");
+      setTimeout(step2, 200);
+    }
+    function step2(){
+      var g = window.__game;
+      out.push("after もういちど:");
+      out.push("  clear modal hidden="+(!hasOn('clear')));
+      out.push("  new maze generated="+(g.maze!==mazeBefore));
+      out.push("  state="+g.state+" (expect countdown/playing)");
+      out.push("  path reset len="+g.path.length+" (expect 1)");
+      var okFlag = (!hasOn('clear')) && (g.maze!==mazeBefore) && (g.path.length===1) && (g.state==='countdown'||g.state==='playing');
+      report(okFlag ? "FLOW_OK" : "FLOW_BUG");
+    }
+    window.addEventListener('load', function(){ setTimeout(step0, 120); });
+  </script>
+</body>
+</html>

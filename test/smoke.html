@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>RUNNING</title>
+<style>#board{width:320px;height:320px;display:block}</style>
+</head>
+<body>
+<canvas id="board"></canvas>
+<svg id="answer"></svg>
+<div id="countdown"></div>
+<pre id="result">pending</pre>
+
+<script src="../js/config.js"></script>
+<script src="../js/maze.js"></script>
+<script src="../js/audio.js"></script>
+<script src="../js/effects.js"></script>
+<script src="../js/game.js"></script>
+<script>
+var log = [];
+function ok(name, cond){ log.push((cond?"PASS":"FAIL")+" "+name); }
+window.onerror = function(m,s,l,c){ log.push("ERROR "+m+" @"+l+":"+c); finish(); };
+
+function finish(){
+  var pass = log.filter(function(s){return s.indexOf("PASS")===0;}).length;
+  var fail = log.filter(function(s){return s.indexOf("PASS")!==0;}).length;
+  document.title = fail===0 ? ("ALLPASS "+pass) : ("FAILED "+fail);
+  document.getElementById('result').textContent = log.join("\n");
+}
+
+try {
+  var sound = new window.SoundManager(false); // 音は鳴らさない
+  var game = new window.MazeGame({
+    canvas: document.getElementById('board'),
+    svg: document.getElementById('answer'),
+    countdownEl: document.getElementById('countdown'),
+  }, sound);
+
+  game.setDifficulty(window.MazeConfig.byId('normal'));
+  game.newMaze();
+  ok("maze created", !!game.maze && game.maze.cols===11);
+  ok("solution exists", game.maze.solution.length > 2);
+  ok("starts at start", game.path.length===1 && game.path[0].x===0 && game.path[0].y===0);
+
+  // 壁にぶつかる：start から開いていない方向の隣を試す → 進めない＆クラッシュしない
+  game.state = 'playing';
+  var D = window.MazeDirs, st = game.maze.start, blocked = null;
+  for (var i=0;i<D.DIRS.length;i++){
+    var d=D.DIRS[i], nx=st.x+D.DX[d], ny=st.y+D.DY[d];
+    if(game.maze.inBounds(nx,ny) && !game.maze.openTo(st.x,st.y,d)){ blocked={x:nx,y:ny}; break; }
+  }
+  if(blocked){
+    var before = game.path.length;
+    var bc = game.center(blocked);
+    game._step(blocked, bc.x, bc.y);
+    ok("wall blocks (no advance)", game.path.length===before);
+  } else { ok("wall blocks (no advance)", true); }
+
+  // 正解をなぞる → クリアになる
+  var sol = game.maze.solution;
+  for (var k=1;k<sol.length;k++){
+    var c = game.center(sol[k]);
+    game._step(sol[k], c.x, c.y);
+  }
+  ok("trace reaches goal -> won", game.state==='won');
+  ok("path equals solution length", game.path.length===sol.length);
+
+  // 戻る（バックトラック）テスト：新しい迷路で2歩進んで1歩戻す
+  game.newMaze(); game.state='playing';
+  var s2 = game.maze.solution;
+  var a = game.center(s2[1]); game._step(s2[1], a.x, a.y);
+  var b = game.center(s2[2]); game._step(s2[2], b.x, b.y);
+  var lenBefore = game.path.length; // 3
+  var back = game.center(s2[1]); game._step(s2[1], back.x, back.y); // 既訪問→そこまで戻す
+  ok("backtrack shrinks path", game.path.length===lenBefore-1 && game.path.length===2);
+
+  // ヒント：クラッシュせず hintCells がセットされる
+  game.newMaze(); game.state='playing';
+  game.showHint();
+  ok("hint sets cells", !!game.hintCells && game.hintCells.length>=2);
+
+  // こたえ表示：SVGが組み立てられる（getTotalLength が動く）
+  game.showAnswer();
+  ok("answer svg built", game.svg.querySelectorAll('path').length>=2 && game.state==='answer');
+  game.hideAnswer();
+  ok("answer closed -> playing", game.state==='playing' && game.svg.style.display==='none');
+
+  // リサイズ：クラッシュしない
+  game.resize();
+  ok("resize ok", true);
+
+  finish();
+} catch(e) {
+  log.push("EXCEPTION "+(e && e.message));
+  finish();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "なぞって めいろ",
+  "short_name": "めいろ",
+  "description": "ゆびで みちを なぞって ゴールをめざす、子ども向けの迷路ゲーム。",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#6a5cff",
+  "theme_color": "#5b4bdb",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>visual</title>
+<style>
+  body{margin:0;background:linear-gradient(160deg,#6a5cff,#b06bff 55%,#ff8fd6);}
+  .wrap{width:520px;height:520px;margin:20px auto;position:relative;}
+  #board{position:absolute;inset:0;width:100%;height:100%;}
+  #answer{position:absolute;inset:0;width:100%;height:100%;}
+  #countdown{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="board"></canvas>
+  <svg id="answer"></svg>
+  <div id="countdown"></div>
+</div>
+<script src="../js/config.js"></script>
+<script src="../js/maze.js"></script>
+<script src="../js/audio.js"></script>
+<script src="../js/effects.js"></script>
+<script src="../js/game.js"></script>
+<script>
+  var sound = new window.SoundManager(false);
+  var game = new window.MazeGame({
+    canvas: document.getElementById('board'),
+    svg: document.getElementById('answer'),
+    countdownEl: document.getElementById('countdown'),
+  }, sound);
+  game.setDifficulty(window.MazeConfig.byId('normal'));
+  game.newMaze();
+  game.state = 'playing';
+  // 正解の6割をなぞった状態にする
+  var sol = game.maze.solution;
+  var upto = Math.floor(sol.length * 0.6);
+  for (var k=1;k<upto;k++){ var c=game.center(sol[k]); game._step(sol[k], c.x, c.y); }
+  // 指先を最後のマス内に置く
+  var last = game.center(game.path[game.path.length-1]);
+  game.livePoint = { x:last.x+6, y:last.y };
+  // ヒントも出す
+  game.showHint();
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>なぞって めいろ</title>
+  <meta name="description" content="指でなぞってゴールをめざす、子ども向けの迷路ゲーム。" />
+  <meta name="theme-color" content="#5b4bdb" />
+
+  <!-- PWA / iOS ホーム画面 -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="なぞってめいろ" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- タイトル画面 -->
+    <section id="screen-title" class="screen is-active">
+      <div class="title-wrap">
+        <h1 class="game-title">なぞって<br>めいろ</h1>
+        <p class="title-sub">ゆびで みちを なぞって ゴールへ！</p>
+        <button class="btn btn-primary btn-big" id="btn-start">▶ あそぶ</button>
+      </div>
+      <div class="floaty f1">🌟</div>
+      <div class="floaty f2">✨</div>
+      <div class="floaty f3">🎈</div>
+      <div class="floaty f4">🏆</div>
+    </section>
+
+    <!-- 難易度選択画面 -->
+    <section id="screen-difficulty" class="screen">
+      <h2 class="screen-head">むずかしさを えらんでね</h2>
+      <div class="diff-list" id="diff-list"><!-- JSで生成 --></div>
+      <button class="btn btn-ghost" id="btn-diff-back">← もどる</button>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section id="screen-game" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-home" aria-label="ホーム">🏠</button>
+        <span class="topbar-title" id="game-diff-label">めいろ</span>
+        <button class="icon-btn" id="btn-sound" aria-label="おと">🔊</button>
+      </header>
+
+      <div class="board-wrap">
+        <canvas id="board"></canvas>
+        <svg id="answer" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="countdown" class="countdown"></div>
+        <button class="btn btn-answer-close" id="btn-answer-close">とじる</button>
+      </div>
+
+      <footer class="controls">
+        <button class="btn ctrl" id="btn-new">🔄 あたらしい</button>
+        <button class="btn ctrl" id="btn-reset">↩ やりなおし</button>
+        <button class="btn ctrl" id="btn-hint">💡 ヒント</button>
+        <button class="btn ctrl" id="btn-answer">🪄 こたえ</button>
+      </footer>
+    </section>
+
+    <!-- クリア演出 -->
+    <div id="clear" class="overlay">
+      <div class="clear-card pop">
+        <div class="clear-emoji">🎉</div>
+        <h2 class="clear-title">クリア！</h2>
+        <p class="clear-sub" id="clear-sub">よく できました！</p>
+        <div class="clear-btns">
+          <button class="btn btn-primary" id="btn-again">もういちど</button>
+          <button class="btn btn-ghost" id="btn-change">むずかしさ</button>
+        </div>
+      </div>
+      <div class="confetti-layer" id="confetti"></div>
+    </div>
+
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/maze.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
